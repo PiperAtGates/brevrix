@@ -31,6 +31,10 @@ This post builds the version we would actually put in production: n8n on Postgre
 
 Two services: n8n itself, and PostgreSQL as its database. Secrets live in a `.env` file that is never committed to Git. Image versions are pinned. Change them deliberately, during an upgrade, not by accident on a rebuild.
 
+![Diagram of the self-hosted n8n stack: a reverse proxy with TLS in front, n8n, and PostgreSQL with no exposed port](/images/blog/n8n-production-stack.svg)
+
+*The reverse proxy is the only way in from the network. n8n reaches PostgreSQL over the compose network, and the database publishes no port.*
+
 ```yaml
 services:
   postgres:

@@ -42,6 +42,10 @@ With GitOps, every change is a Git commit. A `git revert` instantly rolls back y
 
 The recommended production pattern separates your **Application Source Code** from your **Kubernetes Configuration (Config Repo)**:
 
+![Diagram of the GitOps loop: a commit triggers CI, the image tag updates by pull request, and ArgoCD reconciles the cluster from Git](/images/blog/argocd-gitops-loop.svg)
+
+*CI builds and scans the image, then opens a pull request to update the tag in the GitOps repo. ArgoCD watches that repo and reconciles the cluster.*
+
 ```
 [ Developer Commit ] 
        │

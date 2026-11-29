@@ -82,6 +82,10 @@ kubectl create secret docker-registry gitlab-registry \
 
 The complete pipeline has four stages. The deploy jobs share one template and differ only in namespace, values file, and the production gate:
 
+![Diagram of the four-stage GitLab CI pipeline: build, test, deploy to staging, then deploy to production behind a manual gate](/images/blog/gitlab-ci-pipeline.svg)
+
+*Build once, test, deploy to staging, then production behind a manual gate. A failed Helm release rolls back automatically.*
+
 ```yaml
 stages:
   - build

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 240" role="img" aria-label="Diagram of the self-hosted n8n stack: reverse proxy, n8n, PostgreSQL">
+  <title>Self-hosted n8n stack: reverse proxy with TLS, n8n, PostgreSQL</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748B"/>
+    </marker>
+  </defs>
+  <style>
+    .box { fill: rgba(255,255,255,0.04); stroke: rgba(255,255,255,0.12); }
+    .title { font: 600 15px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #E2E8F0; }
+    .body { font: 12px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #94A3B8; }
+    .note { font: 13px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #E2E8F0; }
+    .vol { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #38BDF8; }
+    .flow { stroke: #64748B; stroke-width: 1.5; }
+  </style>
+
+  <rect x="10" y="30" width="200" height="92" rx="12" class="box"/>
+  <text x="26" y="58" class="title">Internet</text>
+  <text x="26" y="80" class="body">webhooks and users</text>
+  <text x="26" y="98" class="body">reach n8n via the proxy</text>
+
+  <rect x="230" y="30" width="200" height="92" rx="12" class="box"/>
+  <text x="246" y="58" class="title">Reverse proxy</text>
+  <text x="246" y="80" class="body">the only way in</text>
+  <text x="246" y="98" class="body">terminates TLS</text>
+
+  <rect x="450" y="30" width="200" height="92" rx="12" class="box"/>
+  <text x="466" y="58" class="title">n8n 1.68.2</text>
+  <text x="466" y="80" class="body">binds 127.0.0.1:5678</text>
+  <text x="466" y="98" class="body">WEBHOOK_URL is https</text>
+
+  <rect x="670" y="30" width="200" height="92" rx="12" class="box"/>
+  <text x="686" y="58" class="title">PostgreSQL 16</text>
+  <text x="686" y="80" class="body">publishes no port</text>
+  <text x="686" y="98" class="body">healthcheck: pg_isready</text>
+
+  <line x1="212" y1="76" x2="228" y2="76" class="flow" marker-end="url(#arrow)"/>
+  <line x1="432" y1="76" x2="448" y2="76" class="flow" marker-end="url(#arrow)"/>
+  <line x1="652" y1="76" x2="668" y2="76" class="flow" marker-end="url(#arrow)"/>
+
+  <rect x="450" y="136" width="200" height="22" rx="11" fill="rgba(56,189,248,0.08)" stroke="rgba(56,189,248,0.3)"/>
+  <text x="550" y="151" text-anchor="middle" class="vol">volume: n8n_data</text>
+
+  <rect x="670" y="136" width="200" height="22" rx="11" fill="rgba(56,189,248,0.08)" stroke="rgba(56,189,248,0.3)"/>
+  <text x="770" y="151" text-anchor="middle" class="vol">volume: postgres_data</text>
+
+  <rect x="10" y="176" width="860" height="48" rx="12" fill="rgba(129,140,248,0.08)" stroke="rgba(129,140,248,0.25)"/>
+  <text x="26" y="205" class="note">Secrets live in .env, never committed. n8n_data holds local files and binary data, so back it up with the database.</text>
+</svg>
