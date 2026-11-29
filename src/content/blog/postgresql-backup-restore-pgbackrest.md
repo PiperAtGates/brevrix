@@ -23,6 +23,10 @@ pgBackRest takes a different approach. It makes physical backups of the cluster:
 
 This guide builds a complete setup on Debian/Ubuntu with PostgreSQL 15 or 16: a local repository plus an S3 repository, WAL archiving, a weekly-full/daily-differential schedule, and then the restore procedures, because none of the backup side counts until a restore has actually worked. The same off-box principle from our [Linux server hardening checklist](/blog/linux-server-hardening-checklist/) applies here too, with higher stakes: the database is usually the one thing on the server that cannot be rebuilt from code.
 
+![Diagram of the pgBackRest backup flow: PostgreSQL archives WAL to pgBackRest, which keeps a local repository and an S3 repository; full backups on Sunday, differential the rest of the week; restore the latest backup or replay WAL to a point in time](/images/blog/pgbackrest-backup-flow.svg)
+
+*PostgreSQL streams WAL to pgBackRest, which keeps a fast local copy and an off-server S3 copy. Full on Sunday, differential the rest of the week; restore the latest backup or replay WAL to a point in time.*
+
 ## Install and lay out the repositories
 
 pgBackRest is packaged for Debian and Ubuntu (the PGDG apt repository carries current versions):

@@ -21,6 +21,10 @@ The alert says Redis is at 90% memory. Someone suggests restarting it. That is t
 
 Redis memory problems are diagnosable, and the diagnosis is fast if you work in the right order. This playbook follows the order we use on production incidents: first establish *what kind* of memory is growing, then find *which data* it is, then match it to a root cause. Almost every case lands in one of a handful of buckets.
 
+![Diagram of the five-step Redis memory diagnosis: establish what is growing, find the big data, match a root cause, bound it with maxmemory and an eviction policy, then monitor](/images/blog/redis-diagnosis-flow.svg)
+
+*Five steps in order: establish what is growing, find the big data, match a root cause, bound it, then monitor so it does not recur.*
+
 ## Step 1: Establish what is actually growing
 
 "Redis is using 8 GB" can mean three different things, and they have different fixes:

@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 330" role="img" aria-label="Diagram of ArgoCD sync failure troubleshooting: read the failure first, then work the seven causes in order — invalid manifests, RBAC and namespace, immutable fields, hooks and sync waves, missing CRD, unreachable repo, selfHeal fighting another controller">
+  <title>ArgoCD sync failed: read the failure first, then work the seven causes in order</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748B"/>
+    </marker>
+  </defs>
+  <style>
+    .box { fill: rgba(255,255,255,0.04); stroke: rgba(255,255,255,0.12); }
+    .notebox { fill: rgba(129,140,248,0.08); stroke: rgba(129,140,248,0.25); }
+    .title { font: 600 15px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #E2E8F0; }
+    .body { font: 12px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #94A3B8; }
+    .flow { stroke: #64748B; stroke-width: 1.5; fill: none; }
+  </style>
+
+  <rect x="10" y="10" width="860" height="64" rx="12" class="box"/>
+  <text x="26" y="38" class="title">Read the failure first</text>
+  <text x="26" y="58" class="body">Operation State names the failed resource — Sync Status vs Health Status, then the message: field</text>
+
+  <line x1="440" y1="76" x2="440" y2="100" class="flow" marker-end="url(#arrow)"/>
+
+  <rect x="10" y="104" width="200" height="96" rx="12" class="box"/>
+  <text x="26" y="132" class="title">1. Invalid manifests</text>
+  <text x="26" y="154" class="body">Helm template errors</text>
+  <text x="26" y="172" class="body">render fails before apply</text>
+
+  <rect x="230" y="104" width="200" height="96" rx="12" class="box"/>
+  <text x="246" y="132" class="title">2. RBAC errors</text>
+  <text x="246" y="154" class="body">service account cannot</text>
+  <text x="246" y="172" class="body">create or update resources</text>
+
+  <rect x="450" y="104" width="200" height="96" rx="12" class="box"/>
+  <text x="466" y="132" class="title">3. Immutable fields</text>
+  <text x="466" y="154" class="body">a field that cannot</text>
+  <text x="466" y="172" class="body">change on a live resource</text>
+
+  <rect x="670" y="104" width="200" height="96" rx="12" class="box"/>
+  <text x="686" y="132" class="title">4. Hooks &amp; waves</text>
+  <text x="686" y="154" class="body">a hook job stuck</text>
+  <text x="686" y="172" class="body">blocks the whole sync</text>
+
+  <line x1="212" y1="152" x2="228" y2="152" class="flow" marker-end="url(#arrow)"/>
+  <line x1="432" y1="152" x2="448" y2="152" class="flow" marker-end="url(#arrow)"/>
+  <line x1="652" y1="152" x2="668" y2="152" class="flow" marker-end="url(#arrow)"/>
+
+  <rect x="10" y="220" width="200" height="96" rx="12" class="box"/>
+  <text x="26" y="248" class="title">5. Missing CRD</text>
+  <text x="26" y="270" class="body">custom resource with</text>
+  <text x="26" y="288" class="body">no definition installed</text>
+
+  <rect x="230" y="220" width="200" height="96" rx="12" class="box"/>
+  <text x="246" y="248" class="title">6. Repo down</text>
+  <text x="246" y="270" class="body">Git or Helm repo</text>
+  <text x="246" y="288" class="body">cannot be reached</text>
+
+  <rect x="450" y="220" width="200" height="96" rx="12" class="box"/>
+  <text x="466" y="248" class="title">7. selfHeal &amp; prune</text>
+  <text x="466" y="270" class="body">fighting another</text>
+  <text x="466" y="288" class="body">controller's writes</text>
+
+  <rect x="670" y="220" width="200" height="96" rx="12" class="notebox"/>
+  <text x="686" y="248" class="title">Prevention</text>
+  <text x="686" y="270" class="body">validate manifests in CI</text>
+  <text x="686" y="288" class="body">keep CRDs ahead of apps</text>
+
+  <line x1="212" y1="268" x2="228" y2="268" class="flow" marker-end="url(#arrow)"/>
+  <line x1="432" y1="268" x2="448" y2="268" class="flow" marker-end="url(#arrow)"/>
+  <line x1="652" y1="268" x2="668" y2="268" class="flow" marker-end="url(#arrow)"/>
+</svg>

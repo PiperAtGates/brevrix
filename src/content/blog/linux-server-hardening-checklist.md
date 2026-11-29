@@ -23,6 +23,10 @@ This is the baseline we apply to Debian and Ubuntu servers before they take prod
 
 One rule before you start: **keep your current SSH session open until you have verified the new one works.** Most hardening lockouts are self-inflicted, and they happen at step 2.
 
+![Diagram of the Linux server hardening checklist: fifteen steps in five groups — access control, patching and exposure, visibility, data protection, verification](/images/blog/linux-hardening-layers.svg)
+
+*Fifteen steps in five groups: lock down access, patch and reduce exposure, make the box observable, protect data, then verify instead of assuming.*
+
 ## Access control
 
 ### 1. Create a named sudo user and stop working as root

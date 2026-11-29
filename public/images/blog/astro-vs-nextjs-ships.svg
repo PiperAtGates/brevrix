@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 310" role="img" aria-label="Diagram comparing what Astro and Next.js ship to the browser: Astro ships HTML and CSS by default with JavaScript only where you ask; Next.js ships HTML plus the React runtime and hydrates client components">
+  <title>Astro vs Next.js: what each framework ships to the browser</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748B"/>
+    </marker>
+  </defs>
+  <style>
+    .box { fill: rgba(255,255,255,0.04); stroke: rgba(255,255,255,0.12); }
+    .title { font: 600 15px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #E2E8F0; }
+    .body { font: 12px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #94A3B8; }
+    .note { font: 13px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #E2E8F0; }
+  </style>
+
+  <rect x="10" y="30" width="425" height="200" rx="12" class="box"/>
+  <text x="26" y="58" class="title">Astro: HTML first</text>
+  <text x="26" y="82" class="body">Ships HTML + CSS by default</text>
+  <text x="26" y="102" class="body">JavaScript: zero unless you ask</text>
+  <text x="26" y="122" class="body">Islands hydrate on your terms:</text>
+  <text x="26" y="142" class="body">client:load, idle, visible, media</text>
+  <text x="26" y="162" class="body">Content collections, typed at build</text>
+
+  <rect x="445" y="30" width="425" height="200" rx="12" class="box"/>
+  <text x="461" y="58" class="title">Next.js: a React application</text>
+  <text x="461" y="82" class="body">Ships HTML plus the React runtime</text>
+  <text x="461" y="102" class="body">'use client' components hydrate</text>
+  <text x="461" y="122" class="body">Server components cut client JS</text>
+  <text x="461" y="142" class="body">Static export: output: 'export'</text>
+  <text x="461" y="162" class="body">Centre of gravity: a Node server</text>
+
+  <rect x="10" y="250" width="860" height="48" rx="12" fill="rgba(129,140,248,0.08)" stroke="rgba(129,140,248,0.25)"/>
+  <text x="26" y="279" class="note">Two different questions: Astro asks why a page needs JavaScript at all; Next.js asks how a React app renders efficiently.</text>
+</svg>

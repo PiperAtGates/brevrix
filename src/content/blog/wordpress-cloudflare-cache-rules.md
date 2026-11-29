@@ -25,6 +25,10 @@ This guide builds that setup with Cloudflare's current **Cache Rules** (Caching 
 
 Cache Rules are evaluated top to bottom, and order is part of the configuration. The bypass rules must sit above the caching rules. If "cache everything" is evaluated first, the bypass below it never gets a chance to protect anyone.
 
+![Diagram of the WordPress on Cloudflare request flow: a visitor reaches the Cloudflare edge, logged-in cookies and admin paths bypass the cache, anonymous HTML is cached, and static assets are held for a month](/images/blog/wordpress-cloudflare-request-flow.svg)
+
+*Rules run top to bottom: bypass first for logged-in users and admin paths, cache HTML for everyone else, and hold static assets for a month.*
+
 ## Rule 1: Bypass the cache for logged-in and shopping cookies
 
 This is the most important rule on the site, and it goes first. WordPress tells you a request is personalised through its cookies: anyone with a `wordpress_logged_in_` cookie is authenticated, WooCommerce sets `woocommerce_` cookies for carts and sessions, and commenters get `comment_author_` cookies. If any of those are present, Cloudflare must not serve a cached copy and must not store the response.

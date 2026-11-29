@@ -50,6 +50,10 @@ Even in a static export, any component marked `'use client'` ships React and its
 
 Neither model is a bug. They are answers to different questions: Astro asks "why would this page need JavaScript at all?"; Next.js asks "how do we make a React application render efficiently?" For an app, the second question is the right one. For a brochure site, it is mostly overhead.
 
+![Diagram comparing what Astro and Next.js ship to the browser: Astro ships HTML and CSS by default with JavaScript only where you ask; Next.js ships HTML plus the React runtime and hydrates client components](/images/blog/astro-vs-nextjs-ships.svg)
+
+*Astro ships HTML and CSS by default and adds JavaScript only where you ask; Next.js ships HTML plus the React runtime and hydrates client components.*
+
 ## Where the weight difference comes from, and how to check it yourself
 
 The gap between the two outputs on identical content comes from three things:

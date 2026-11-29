@@ -35,6 +35,10 @@ argocd app resources my-app
 
 Look for the `message:` field under the operation state. `ComparisonError`, `FailedSync`, or an API error like `field is immutable` points at one of the seven causes below. If a previous operation is stuck in `Running`, clear it with `argocd app terminate-op my-app`.
 
+![Diagram of ArgoCD sync failure troubleshooting: read the failure first, then work the seven causes in order — invalid manifests, RBAC errors, immutable fields, hooks and sync waves, missing CRD, unreachable repo, selfHeal fighting another controller](/images/blog/argocd-sync-failed-flow.svg)
+
+*Read the operation result first, then work the seven causes in order — most sync failures are one of these.*
+
 ## 1. Invalid manifests or Helm template errors
 
 The application sits in `Unknown` sync status with a `ComparisonError`, and the sync never really starts. Typical messages:

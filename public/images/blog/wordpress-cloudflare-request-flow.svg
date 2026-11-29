@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 290" role="img" aria-label="Diagram of the WordPress on Cloudflare request flow: a visitor reaches the Cloudflare edge, logged-in cookies and admin paths bypass the cache, anonymous HTML is cached, and static assets are held for a month">
+  <title>WordPress on Cloudflare: bypass for logged-in users and admin paths, cache HTML for anonymous visitors, long TTLs for static assets</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748B"/>
+    </marker>
+  </defs>
+  <style>
+    .box { fill: rgba(255,255,255,0.04); stroke: rgba(255,255,255,0.12); }
+    .title { font: 600 15px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #E2E8F0; }
+    .body { font: 12px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #94A3B8; }
+    .flow { stroke: #64748B; stroke-width: 1.5; }
+  </style>
+
+  <rect x="10" y="30" width="180" height="96" rx="12" class="box"/>
+  <text x="26" y="58" class="title">Visitor</text>
+  <text x="26" y="80" class="body">anonymous reader</text>
+  <text x="26" y="98" class="body">or logged-in user</text>
+
+  <rect x="210" y="30" width="180" height="96" rx="12" class="box"/>
+  <text x="226" y="58" class="title">Cloudflare edge</text>
+  <text x="226" y="80" class="body">Cache Rules</text>
+  <text x="226" y="98" class="body">evaluated top to bottom</text>
+
+  <rect x="410" y="30" width="210" height="96" rx="12" class="box"/>
+  <text x="426" y="58" class="title">Bypass?</text>
+  <text x="426" y="80" class="body">logged-in cookies</text>
+  <text x="426" y="98" class="body">wp-admin, cart, checkout</text>
+
+  <rect x="640" y="30" width="230" height="96" rx="12" class="box"/>
+  <text x="656" y="58" class="title">Cache the HTML</text>
+  <text x="656" y="80" class="body">anonymous GET only</text>
+  <text x="656" y="98" class="body">edge TTL 2–4 hours</text>
+
+  <line x1="192" y1="78" x2="208" y2="78" class="flow" marker-end="url(#arrow)"/>
+  <line x1="392" y1="78" x2="408" y2="78" class="flow" marker-end="url(#arrow)"/>
+  <line x1="622" y1="78" x2="638" y2="78" class="flow" marker-end="url(#arrow)"/>
+
+  <rect x="10" y="160" width="425" height="110" rx="12" class="box"/>
+  <text x="26" y="188" class="title">Static assets</text>
+  <text x="26" y="210" class="body">wp-content/uploads, css, js, images</text>
+  <text x="26" y="228" class="body">edge + browser TTL: 1 month</text>
+
+  <rect x="445" y="160" width="425" height="110" rx="12" class="box"/>
+  <text x="461" y="188" class="title">Cache key</text>
+  <text x="461" y="210" class="body">exclude utm_*, fbclid, gclid</text>
+  <text x="461" y="228" class="body">keep search and filters in the key</text>
+</svg>

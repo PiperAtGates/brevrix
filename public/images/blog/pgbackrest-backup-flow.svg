@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 300" role="img" aria-label="Diagram of the pgBackRest backup flow: PostgreSQL archives WAL to pgBackRest, which keeps a local repository and an S3 repository; full backups weekly, differential daily; restore the latest backup or replay WAL to a point in time">
+  <title>pgBackRest backup and restore: WAL archiving, two repositories, scheduled backups, restore options</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748B"/>
+    </marker>
+  </defs>
+  <style>
+    .box { fill: rgba(255,255,255,0.04); stroke: rgba(255,255,255,0.12); }
+    .title { font: 600 15px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #E2E8F0; }
+    .body { font: 12px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #94A3B8; }
+    .flow { stroke: #64748B; stroke-width: 1.5; }
+  </style>
+
+  <rect x="10" y="30" width="180" height="96" rx="12" class="box"/>
+  <text x="26" y="58" class="title">PostgreSQL</text>
+  <text x="26" y="80" class="body">cluster data directory</text>
+  <text x="26" y="98" class="body">WAL segments archived</text>
+
+  <rect x="210" y="30" width="180" height="96" rx="12" class="box"/>
+  <text x="226" y="58" class="title">WAL archiving</text>
+  <text x="226" y="80" class="body">archive-push %p</text>
+  <text x="226" y="98" class="body">every segment archived</text>
+
+  <rect x="410" y="30" width="180" height="96" rx="12" class="box"/>
+  <text x="426" y="58" class="title">pgBackRest</text>
+  <text x="426" y="80" class="body">stanza: main</text>
+  <text x="426" y="98" class="body">verifies both repos</text>
+
+  <rect x="610" y="30" width="260" height="96" rx="12" class="box"/>
+  <text x="626" y="58" class="title">Two repositories</text>
+  <text x="626" y="80" class="body">repo1 local disk, 2 fulls kept</text>
+  <text x="626" y="98" class="body">repo2 S3 object storage, 4 fulls</text>
+
+  <line x1="192" y1="78" x2="208" y2="78" class="flow" marker-end="url(#arrow)"/>
+  <line x1="392" y1="78" x2="408" y2="78" class="flow" marker-end="url(#arrow)"/>
+  <line x1="592" y1="78" x2="608" y2="78" class="flow" marker-end="url(#arrow)"/>
+
+  <rect x="10" y="160" width="425" height="110" rx="12" class="box"/>
+  <text x="26" y="188" class="title">Schedule</text>
+  <text x="26" y="210" class="body">Full backup Sunday 02:00</text>
+  <text x="26" y="228" class="body">Differential Monday–Saturday 02:00</text>
+
+  <rect x="445" y="160" width="425" height="110" rx="12" class="box"/>
+  <text x="461" y="188" class="title">Restore</text>
+  <text x="461" y="210" class="body">Latest backup, or --delta in place</text>
+  <text x="461" y="228" class="body">PITR: replay WAL to a chosen timestamp</text>
+</svg>
