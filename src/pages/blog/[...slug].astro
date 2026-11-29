@@ -14,6 +14,18 @@ export async function getStaticPaths() {
 const post = Astro.props;
 const { Content } = await render(post);
 
+// Related articles: same category first, then the newest other posts. Every
+// post page links onward instead of ending at the author box.
+const allPosts = await getCollection('blog');
+const byDateDesc = (a: any, b: any) => b.data.pubDate.getTime() - a.data.pubDate.getTime();
+const sameCategory = allPosts
+  .filter((p) => p.id !== post.id && p.data.category === post.data.category)
+  .sort(byDateDesc);
+const otherPosts = allPosts
+  .filter((p) => p.id !== post.id && p.data.category !== post.data.category)
+  .sort(byDateDesc);
+const relatedPosts = [...sameCategory, ...otherPosts].slice(0, 3);
+
 const authorBio = "Founder & Principal Systems/DevOps Engineer at Brevrix with extensive enterprise experience in Linux administration, Kubernetes (k8s/k3s), Docker, ArgoCD, GitLab CI, and high-availability database architectures (PostgreSQL, ClickHouse, Redis).";
 
 const pageTitle = post.data.title.includes('Brevrix') ? post.data.title : `${post.data.title} | Brevrix`;
@@ -87,6 +99,22 @@ const pageTitle = post.data.title.includes('Brevrix') ? post.data.title : `${pos
     <div class="prose prose-invert max-w-none text-slate-300 leading-relaxed space-y-6 [&>h2]:text-2xl [&>h2]:font-bold [&>h2]:text-white [&>h2]:pt-6 [&>h3]:text-xl [&>h3]:font-semibold [&>h3]:text-slate-100 [&>h3]:pt-4 [&>ul]:list-disc [&>ul]:pl-5 [&>ul]:space-y-2 [&>code]:bg-white/10 [&>code]:px-1.5 [&>code]:py-0.5 [&>code]:rounded [&>code]:font-mono [&>code]:text-sky-300 [&>pre]:bg-slate-900/90 [&>pre]:border [&>pre]:border-white/10 [&>pre]:rounded-2xl [&>pre]:p-5 [&>pre]:overflow-x-auto">
       <Content />
     </div>
+
+    <!-- Related articles -->
+    {relatedPosts.length > 0 && (
+      <div class="mt-16">
+        <h2 class="text-2xl font-bold text-white mb-6">Related articles</h2>
+        <div class="grid gap-4">
+          {relatedPosts.map((related) => (
+            <a href={`/blog/${related.id}/`} class="glass-card rounded-2xl p-5 border border-white/10 hover:border-indigo-500/40 transition-colors block">
+              <span class="text-[11px] font-mono text-indigo-400">{related.data.category}</span>
+              <span class="block text-base font-semibold text-white mt-1">{related.data.title}</span>
+              <span class="block text-sm text-slate-400 mt-1 leading-relaxed">{related.data.description}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    )}
 
     <!-- Verified Author E-E-A-T Trust Box -->
     <div class="mt-16 p-6 sm:p-8 rounded-2xl glass-card border border-white/10 flex flex-col sm:flex-row gap-6 items-start sm:items-center justify-between">

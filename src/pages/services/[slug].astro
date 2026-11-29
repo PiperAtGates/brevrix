@@ -266,6 +266,38 @@ const serviceFaqs: Record<string, { question: string; answer: string }[]> = {
 
 const faqItems = serviceFaqs[service.slug] ?? [];
 
+// Further reading: each service points at the engineering posts that show the
+// work behind it. Anchor text is the post's own title or topic; URLs are the
+// live post slugs, unchanged.
+const relatedReading: Record<string, { text: string; url: string }[]> = {
+  'kubernetes-devops': [
+    { text: 'setting up zero-downtime GitOps pipelines with Kubernetes and ArgoCD', url: '/blog/kubernetes-argocd-gitops-guide/' },
+    { text: 'ArgoCD sync failed: 7 common causes and how to fix each one', url: '/blog/argocd-sync-failed-common-causes/' },
+    { text: 'a GitLab CI pipeline to Kubernetes that actually rolls back', url: '/blog/gitlab-ci-kubernetes-deployment-pipeline/' },
+  ],
+  'astro-web-development': [
+    { text: 'Astro vs Next.js for static business sites: an honest comparison', url: '/blog/astro-vs-nextjs-static-business-sites/' },
+    { text: 'WordPress on Cloudflare: cache rules that speed up your site without breaking wp-admin', url: '/blog/wordpress-cloudflare-cache-rules/' },
+  ],
+  'wordpress-performance': [
+    { text: 'WordPress on Cloudflare: cache rules that speed up your site without breaking wp-admin', url: '/blog/wordpress-cloudflare-cache-rules/' },
+    { text: 'Astro vs Next.js for static business sites: an honest comparison', url: '/blog/astro-vs-nextjs-static-business-sites/' },
+  ],
+  'linux-server-management': [
+    { text: 'Linux server hardening checklist: 15 steps for a production VPS', url: '/blog/linux-server-hardening-checklist/' },
+    { text: 'Redis memory keeps growing: how to diagnose what is actually eating it', url: '/blog/redis-memory-growing-diagnosis/' },
+  ],
+  'database-operations': [
+    { text: 'PostgreSQL backup and restore with pgBackRest: a practical setup guide', url: '/blog/postgresql-backup-restore-pgbackrest/' },
+    { text: 'Redis memory keeps growing: how to diagnose what is actually eating it', url: '/blog/redis-memory-growing-diagnosis/' },
+  ],
+  'ai-automation': [
+    { text: 'self-hosting n8n on Docker: a production setup, not a toy compose file', url: '/blog/self-host-n8n-docker-production/' },
+  ],
+};
+
+const readingLinks = relatedReading[service.slug] ?? [];
+
 // Generic process for non-AI services — wording from the site's existing offer
 // (fixed pricing in writing, staging review, full code & IP handover, 30-day warranty).
 const processSteps = [
@@ -397,11 +429,17 @@ const steps = isAi ? aiSprintSteps : processSteps;
           </div>
         </div>
 
-        {service.slug === 'kubernetes-devops' && (
-          <p class="relative z-10 text-sm text-slate-400 leading-relaxed mt-10">
-            Go deeper: read our engineering guide on
-            <a href="/blog/kubernetes-argocd-gitops-guide/" class="text-sky-400 hover:text-sky-300 underline underline-offset-2">setting up zero-downtime GitOps pipelines with Kubernetes and ArgoCD</a>.
-          </p>
+        {readingLinks.length > 0 && (
+          <div class="relative z-10 mt-10">
+            <span class="text-xs font-mono uppercase tracking-wider text-slate-500 block mb-3">Further reading from the engineering blog:</span>
+            <ul class="space-y-2">
+              {readingLinks.map((link) => (
+                <li class="text-sm text-slate-400 leading-relaxed">
+                  <a href={link.url} class="text-sky-400 hover:text-sky-300 underline underline-offset-2">{link.text}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
       </div>
     </div>
