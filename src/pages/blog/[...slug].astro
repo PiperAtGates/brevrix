@@ -36,6 +36,7 @@ const pageTitle = post.data.title.includes('Brevrix') ? post.data.title : `${pos
   description={post.data.description}
   articleDate={post.data.pubDate.toISOString()}
   authorName={post.data.author}
+  ogImage={`/images/blog/og-${post.id}.png`}
   faqItems={post.data.faq ?? []}
   currentPath="/blog"
   breadcrumbs={[
