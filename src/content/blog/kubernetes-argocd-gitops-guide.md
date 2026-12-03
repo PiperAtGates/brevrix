@@ -16,31 +16,27 @@ faq:
     answer: "Never commit unencrypted secrets to Git. We recommend either: Sealed Secrets (Bitnami): Public-key encryption where only your Kubernetes cluster can decrypt the secret. External Secrets Operator (ESO): Synchronizes secrets directly from AWS Secrets Manager, HashiCorp Vault, or Google Secret Manager into standard Kubernetes secrets. ---"
 ---
 
-Deploying microservices to Kubernetes should not feel like gambling on a roulette wheel. In fast-moving development teams, the traditional "push-based" CI/CD pipeline—where a continuous integration runner like GitLab CI or Jenkins executes `kubectl apply` directly against the cluster—inevitably leads to configuration drift, orphaned resources, and critical production outages.
+With a traditional push-based CI/CD pipeline, a runner like GitLab CI or Jenkins executes `kubectl apply` directly against the cluster. That works until someone hotfixes a pod during an incident, or a deploy goes sideways. Then you get configuration drift, orphaned resources, and outages that take hours to untangle.
 
-**GitOps** flips this dynamic entirely. Instead of pushing changes from outside the cluster, an in-cluster controller (ArgoCD) continuously monitors your Git repository as the **single source of truth** and pulls the desired state into your cluster.
+GitOps works the other way round. An in-cluster controller, ArgoCD, watches your Git repository as the single source of truth and pulls the desired state into the cluster. Nothing gets applied unless it is in Git.
 
-In this comprehensive production guide, we will walk through the exact architecture, YAML manifests, security hardening, and error troubleshooting we implement at [Brevrix](/services) for high-availability Kubernetes environments.
+This guide covers the architecture, YAML manifests, security hardening, and troubleshooting we use at [Brevrix](/services) for high-availability Kubernetes environments.
 
----
+## 1. Why traditional push-based CI/CD fails in production
 
-## 1. Why Traditional Push-Based CI/CD Fails in Production
+In a classic push-based pipeline, your CI runner needs broad cluster-admin credentials stored inside your CI provider (GitLab, GitHub, or Jenkins). If the runner environment is breached, the whole cluster control plane is exposed.
 
-In a classic push-based pipeline, your CI runner requires broad cluster-admin credentials stored inside your CI provider (GitLab, GitHub, or Jenkins). If your runner environment is breached, your entire cluster control plane is exposed.
+Traditional pipelines also have three flaws that show up again and again:
 
-Furthermore, traditional pipelines suffer from three architectural flaws:
+1. Configuration drift: When an on-call engineer runs `kubectl edit` or hotfixes a pod during an incident, that change never makes it back into Git. Later pipeline runs either overwrite the fix or break completely.
+2. Missing rollback fidelity: Rolling back a botched push deployment often means re-running historical CI pipelines, waiting for container images to rebuild, and hoping transitive dependencies have not changed.
+3. Audit blindspots: Compliance standards (SOC2, ISO 27001) demand clear audit logs of who changed which environment variable, replica count, or secret. In push deployments, tracking drift means scraping thousands of lines of CI console logs.
 
-1. **Configuration Drift:** When an on-call engineer runs `kubectl edit` or hotfixes a pod during an incident, that change never makes it back into Git. Subsequent pipeline runs either overwrite the fix or break completely.
-2. **Missing Rollback Fidelity:** Rolling back a botched push deployment often requires re-running historical CI pipelines, waiting for container images to re-build, and hoping transitive dependencies haven't changed.
-3. **Audit Blindspots:** Compliance standards (SOC2, ISO 27001) demand clear audit logs of who changed which environment variable, replica count, or secret. In push deployments, tracking drift requires scraping thousands of lines of CI console logs.
+With GitOps, every change is a Git commit. A `git revert` rolls the cluster back to a known good state.
 
-With GitOps, every change is a Git commit. A `git revert` instantly rolls back your cluster to a known good state in seconds.
+## 2. GitOps architecture overview
 
----
-
-## 2. Complete GitOps Architecture Overview
-
-The recommended production pattern separates your **Application Source Code** from your **Kubernetes Configuration (Config Repo)**:
+Separate application source code from Kubernetes configuration (the config repo):
 
 ![Diagram of the GitOps loop: a commit triggers CI, the image tag updates by pull request, and ArgoCD reconciles the cluster from Git](/images/blog/argocd-gitops-loop.svg)
 
@@ -81,13 +77,11 @@ The recommended production pattern separates your **Application Source Code** fr
 └──────────────────────────────────────────┘
 ```
 
----
+## 3. Step 1: pre-deployment security scanning with Trivy
 
-## 3. Step 1: Pre-Deployment Security Scanning with Trivy
+No image tag should reach your GitOps repository without a security scan in CI. If Trivy finds high or critical vulnerabilities, the pipeline fails before the deployment manifest is updated.
 
-Before allowing any image tag to enter your GitOps repository, enforce container security scanning in your CI pipeline. If high or critical vulnerabilities exist, the pipeline must fail before updating the deployment manifest.
-
-Here is an enterprise-grade **GitLab CI** stage using Aqua Security's **Trivy**:
+A GitLab CI stage using Aqua Security's Trivy:
 
 ```yaml
 # .gitlab-ci.yml - Container Build & Vulnerability Gate
@@ -130,11 +124,9 @@ promote_to_gitops:
     - git push origin main
 ```
 
----
+## 4. Step 2: the production ArgoCD Application CRD
 
-## 4. Step 2: The Production ArgoCD Application CRD
-
-In GitOps, you define your applications declaratively as Custom Resource Definitions (CRDs). Here is the complete production manifest for a zero-downtime ArgoCD Application:
+In GitOps, applications are defined declaratively as Custom Resource Definitions (CRDs). Here is the production manifest for a zero-downtime ArgoCD Application:
 
 ```yaml
 # argocd-production-app.yaml
@@ -176,16 +168,14 @@ spec:
         maxDuration: 3m
 ```
 
-### Critical Sync Policy Options Explained:
-* **`selfHeal: true`**: If an engineer logs into the cluster and manually deletes a pod or modifies a ConfigMap, ArgoCD detects the discrepancy within its reconciliation loop and reverts the cluster back to the Git state.
-* **`prune: true`**: When you delete a Kubernetes manifest file in Git, ArgoCD automatically destroys the orphaned resource in the cluster.
-* **`ApplyOutOfSyncOnly=true`**: Prevents generating wasteful Kubernetes API load by applying updates only to manifests whose live state does not match the desired Git state.
+### Critical sync policy options explained:
+* `selfHeal: true`: If an engineer logs into the cluster and manually deletes a pod or modifies a ConfigMap, ArgoCD detects the difference in its reconciliation loop and reverts the cluster to the Git state.
+* `prune: true`: When you delete a Kubernetes manifest file in Git, ArgoCD automatically destroys the orphaned resource in the cluster.
+* `ApplyOutOfSyncOnly=true`: Prevents wasteful Kubernetes API load by applying updates only to manifests whose live state does not match the desired Git state.
 
----
+## 5. Step 3: zero-downtime deployment and probes manifest
 
-## 5. Step 3: Zero-Downtime Deployment & Probes Manifest
-
-ArgoCD cannot deliver zero downtime alone if your underlying Kubernetes workload drops connections during container restarts. You must pair ArgoCD with proper rolling update strategies and lifecycle probes:
+ArgoCD alone cannot deliver zero downtime. If the workload drops connections during container restarts, deploys still drop traffic, so pair ArgoCD with a rolling update strategy and lifecycle probes:
 
 ```yaml
 # deployment.yaml
@@ -250,16 +240,14 @@ spec:
                 command: ["/bin/sh", "-c", "sleep 10"]
 ```
 
----
+## 6. Real-world troubleshooting: fixing 4 common ArgoCD sync failures
 
-## 6. Real-World Troubleshooting: Fixing 4 Common ArgoCD Sync Failures
+The four failures below cover most of what shows up in production:
 
-In production, you will encounter sync errors. Here is how to diagnose and resolve the most common issues:
-
-### 1. `OutOfSync` Infinite Loop Caused by Mutating Webhooks
-* **Symptom:** ArgoCD stays permanently yellow (`OutOfSync`), syncing repeatedly every 3 minutes even though no commits occurred.
-* **Root Cause:** A mutating webhook (such as an Istio sidecar injector, Kyverno policy, or HashiCorp Vault agent) modifies the pod spec on creation. ArgoCD compares the live spec with Git, sees the injected sidecar or annotation, and attempts to wipe it.
-* **Fix:** Tell ArgoCD to ignore the specific mutated field via `ignoreDifferences`:
+### 1. `OutOfSync` infinite loop caused by mutating webhooks
+* Symptom: ArgoCD stays permanently yellow (`OutOfSync`), syncing repeatedly every 3 minutes even though no commits occurred.
+* Root cause: A mutating webhook (such as an Istio sidecar injector, Kyverno policy, or HashiCorp Vault agent) modifies the pod spec on creation. ArgoCD compares the live spec with Git, sees the injected sidecar or annotation, and attempts to wipe it.
+* Fix: Tell ArgoCD to ignore the specific mutated field via `ignoreDifferences`:
 
 ```yaml
 spec:
@@ -271,36 +259,34 @@ spec:
 ```
 
 ### 2. `ComparisonError: unknown field in spec`
-* **Symptom:** ArgoCD throws a `ComparisonError` immediately upon reading the Git repository.
-* **Root Cause:** Your Kubernetes manifest uses an API version or field not supported by the cluster's API server (e.g. using `networking.k8s.io/v1beta1` on Kubernetes 1.25+).
-* **Fix:** Run `kubectl explain <resource>` on your target cluster or upgrade your Kustomize/Helm templates to align with the current Kubernetes minor release.
+* Symptom: ArgoCD throws a `ComparisonError` immediately upon reading the Git repository.
+* Root cause: Your Kubernetes manifest uses an API version or field not supported by the cluster's API server (e.g. using `networking.k8s.io/v1beta1` on Kubernetes 1.25+).
+* Fix: Run `kubectl explain <resource>` on your target cluster or upgrade your Kustomize/Helm templates to align with the current Kubernetes minor release.
 
 ### 3. `FailedSync: dry-run failed: admission webhook denied the request`
-* **Symptom:** Sync fails during the server-side dry-run evaluation.
-* **Root Cause:** A Kubernetes ValidatingWebhookConfiguration (like an OPA Gatekeeper constraint or cert-manager admission controller) rejected the resource for violating cluster policies (e.g., missing resource limits or running as root).
-* **Fix:** Review the admission webhook event logs:
+* Symptom: Sync fails during the server-side dry-run evaluation.
+* Root cause: A Kubernetes ValidatingWebhookConfiguration (like an OPA Gatekeeper constraint or cert-manager admission controller) rejected the resource for violating cluster policies (e.g., missing resource limits or running as root).
+* Fix: Review the admission webhook event logs:
 ```bash
 kubectl get events -n production --sort-by='.metadata.creationTimestamp'
 ```
 Adjust the resource definition in Git to fulfill your cluster's security policy.
 
-### 4. ArgoCD Repository Webhook Certificate Expired
-* **Symptom:** Changes pushed to Git take up to 3 minutes to reflect in ArgoCD because webhook delivery fails.
-* **Root Cause:** The TLS certificate on your ArgoCD server or your self-hosted Git server has expired, causing the GitHub/GitLab webhook HTTP request to fail silently.
-* **Fix:** Verify webhook health in your Git repository's Webhook settings and check cert-manager status:
+### 4. ArgoCD repository webhook certificate expired
+* Symptom: Changes pushed to Git take up to 3 minutes to reflect in ArgoCD because webhook delivery fails.
+* Root cause: The TLS certificate on your ArgoCD server or your self-hosted Git server has expired, causing the GitHub/GitLab webhook HTTP request to fail silently.
+* Fix: Verify webhook health in your Git repository's Webhook settings and check cert-manager status:
 ```bash
 kubectl describe certificate argocd-server-tls -n argocd
 ```
 
----
-
-## 7. Frequently Asked Questions (FAQ)
+## 7. Frequently asked questions (FAQ)
 
 ### What is the difference between ArgoCD and Flux?
 Both are CNCF graduated GitOps engines. ArgoCD provides a full web UI, granular RBAC, SSO integration, and visual cluster synchronization trees. Flux is a collection of decoupled, lightweight Kubernetes controllers managed purely via CLI and CRDs. For small teams requiring visual observability, ArgoCD is overwhelmingly preferred.
 
 ### How do you handle database migrations in a GitOps workflow?
-Never run schema migrations inside your primary web container's entrypoint script. Instead, execute schema migrations as a Kubernetes `Job` orchestrated through an **ArgoCD PreSync Hook**:
+Never run schema migrations inside your primary web container's entrypoint script. Instead, execute schema migrations as a Kubernetes `Job` orchestrated through an ArgoCD PreSync Hook:
 ```yaml
 metadata:
   annotations:
@@ -311,26 +297,24 @@ This guarantees that the database migration completes successfully before ArgoCD
 
 ### How do you keep Kubernetes secrets safe in a public Git repository?
 Never commit unencrypted secrets to Git. We recommend either:
-1. **Sealed Secrets (Bitnami):** Public-key encryption where only your Kubernetes cluster can decrypt the secret.
-2. **External Secrets Operator (ESO):** Synchronizes secrets directly from AWS Secrets Manager, HashiCorp Vault, or Google Secret Manager into standard Kubernetes secrets.
+1. Sealed Secrets (Bitnami): Public-key encryption where only your Kubernetes cluster can decrypt the secret.
+2. External Secrets Operator (ESO): Synchronizes secrets directly from AWS Secrets Manager, HashiCorp Vault, or Google Secret Manager into standard Kubernetes secrets.
+
+## 8. Summary and next steps
+
+GitOps with ArgoCD turns deploys into Git commits: reviewable, reversible, and auditable.
+
+### Key rules for production:
+1. Strict separation: Keep application source code and deployment manifests in separate Git repositories.
+2. Security gates: Run container vulnerability scanners (like Trivy) in CI before committing updated image tags to Git.
+3. Graceful shutdowns: Always configure `readinessProbe` and `preStop` sleep commands in your Deployment specs so rolling updates do not drop traffic.
+4. Automate drift correction: Keep `selfHeal: true` and `prune: true` enabled in your ArgoCD Application CRDs.
 
 ---
 
-## 8. Summary & Next Steps
+### Need help setting up production Kubernetes or GitOps?
 
-Adopting GitOps with ArgoCD transforms Kubernetes deployment from a stressful manual chore into an automated, verifiable, and audit-compliant operational workflow.
-
-### Key Rules for Production:
-1. **Strict separation:** Keep application source code and deployment manifests in separate Git repositories.
-2. **Security gates:** Run container vulnerability scanners (like Trivy) in CI before committing updated image tags to Git.
-3. **Graceful shutdowns:** Always configure `readinessProbe` and `preStop` sleep commands in your Deployment specs to guarantee zero dropped packets during rolling updates.
-4. **Automate drift correction:** Keep `selfHeal: true` and `prune: true` enabled in your ArgoCD Application CRDs.
-
----
-
-### Need Help Setting Up Production Kubernetes or GitOps?
-
-At **Brevrix**, we architect, harden, and manage enterprise Linux and Kubernetes clusters for growing businesses. 
+At Brevrix, we architect, harden, and manage Linux and Kubernetes clusters for growing businesses. 
 
 * Explore our [Kubernetes & DevOps Services](/services#cloud-devops) for full-scope sprint packages.
 * Book our [$249 Server & Speed Audit](/pricing) for a thorough 72-hour review of your existing infrastructure.
